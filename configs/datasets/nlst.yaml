@@ -1,0 +1,29 @@
+dataset:
+  name: nlst
+  raw_dir: data/raw/NLST
+  output_dir: data/preprocessed/nlst
+
+  shape: [224, 192, 224]
+  spacing: [1.5, 1.5, 1.5]
+
+  intensity:
+    fixed:
+      method: ct_window
+      center: -600
+      width: 1500
+    moving:
+      method: ct_window
+      center: -600
+      width: 1500
+
+  masks:
+    source: provided
+    train_dir: masksTr
+
+  evaluation:
+    type: landmarks
+    train_dir: keypointsTr
+    format: csv
+    metrics: [tre]
+
+  labels: {}

@@ -1,0 +1,36 @@
+# Reproducible conda environment for ma_foundationreg.
+# Create with:  conda env create -f environment.yml
+# Activate:     conda activate ma_foundationreg
+#
+# Note on CUDA: `pytorch-cuda=11.8` matches the uni lab server and many common
+# academic clusters. Adjust to the version your system's NVIDIA driver supports
+# (check with `nvidia-smi`). For CPU-only use, remove `pytorch-cuda` and replace
+# `pytorch` with `pytorch=*=*cpu*`.
+#
+# Encoder source trees (SAM, MedSAM, MedSAM2, DINOv2, DINOv3) are git clones
+# added to sys.path, not pip packages. Run `make clone-repos` after activating
+# the environment.
+
+name: ma_foundationreg
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch
+  - torchvision
+  - pytorch-cuda=11.8
+  - pip:
+      # Step 1: preprocessing
+      - nibabel>=5.0
+      - numpy>=1.24
+      - scipy>=1.10
+      - pyyaml>=6.0
+      # Step 2: feature extraction
+      - scikit-learn>=1.3
+      - scikit-image>=0.21
+      - einops>=0.7
+      - matplotlib>=3.7
+      - Pillow>=9.0

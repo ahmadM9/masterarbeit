@@ -1,0 +1,73 @@
+encoder:
+  name: dinov2
+  type: neural
+  checkpoint: null  # Auto-downloads via torch.hub on first use
+
+  encoding:
+    strategy: single_axis
+    axes: [z]
+    gap: 3
+    skip_uniform: true
+    extract_cls: true
+
+  input:
+    # DINO-Reg paper s=5.3. Swap values when changing dataset.
+    # L2R:  192*5.3≈1018→1008 (72*14), 160*5.3=848→840 (60*14) → feature_resolution [72, 60]
+    # NLST: 224*5.3≈1187→1190 (85*14), 192*5.3≈1018→1022 (73*14) → feature_resolution [85, 73]
+    size: [1190, 1022]
+    range: [0, 1]
+    normalization: uniform
+
+  architecture:
+    backbone: vitl14_reg
+    output_dim: 1024
+    feature_resolution: [85, 73]
+    patch_size: 14
+
+  stages:
+    convex:
+      upsampling:
+        method: anyup
+        pipeline_order: fused_upsample_pca  # AnyUp on raw 1024-dim features, PCA streamed per slice
+        q_chunk_size: 2048
+      pca:
+        n_components: 24
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+    adam:
+      upsampling:
+        method: anyup
+        pipeline_order: fused_upsample_pca
+        q_chunk_size: 2048
+      pca:
+        n_components: 24
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+
+  # ConvexAdam TMI 2025 Table I — MIND config + ssd_scaling=none (Config B)
+  registration:
+    optimizer: convex_adam
+    initialization: none
+    cls:
+      n_matches: 10
+    convex:
+      grid_sp: 5
+      disp_hw: 6
+      inverse_consistency: true
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+    adam:
+      grid_sp: 2
+      num_iterations: 60
+      learning_rate: 1.0
+      iter_smooth_kernel: 3
+      iter_smooth_rounds: 3
+      post_smooth_rounds: 0
+      post_smooth_kernel: 3
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+      lambda_weight: 1.6

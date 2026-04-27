@@ -1,0 +1,35 @@
+dataset:
+  name: l2r_task1
+  raw_dir: data/raw/AbdomenMRCT
+  output_dir: data/preprocessed/l2r
+
+  shape: [192, 160, 192]
+  spacing: [2.0, 2.0, 2.0]
+
+  intensity:
+    fixed:
+      method: percentile
+      lower: 0.5
+      upper: 99.5
+    moving:
+      method: ct_window
+      center: 50
+      width: 400
+
+  masks:
+    source: provided
+    train_dir: masksTr
+    test_dir: masksTs
+
+  evaluation:
+    type: segmentation
+    train_dir: labelsTr
+    test_dir: labelsTs
+    format: nifti
+    metrics: [dice, hd95]
+
+  labels:
+    1: liver
+    2: spleen
+    3: right_kidney
+    4: left_kidney

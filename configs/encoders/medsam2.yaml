@@ -1,0 +1,71 @@
+encoder:
+  name: medsam2
+  type: neural
+  checkpoint: checkpoints/MedSAM2_latest.pt
+  sam2_config: configs/sam2.1_hiera_t512.yaml
+
+  encoding:
+    strategy: single_axis
+    axes: [z]
+    gap: 1
+    skip_uniform: true
+    extract_cls: false
+
+  input:
+    size: [512, 512]
+    range: [0, 255]
+    normalization: imagenet
+
+  architecture:
+    backbone: hiera_tiny
+    output_dim: 256
+    feature_resolution: [128, 128]  # FPN level 0
+    patch_size: 16
+    fpn_level: 0  # 0=128x128, 1=64x64, 2=32x32
+
+  stages:
+    convex:
+      upsampling:
+        method: anyup
+        pipeline_order: upsample_first  # AnyUp on raw 256-dim FPN features (paper-aligned)
+        q_chunk_size: 2048
+      pca:
+        n_components: 12
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+    adam:
+      upsampling:
+        method: anyup
+        pipeline_order: upsample_first
+        q_chunk_size: 2048
+      pca:
+        n_components: 12
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+
+  registration:
+    optimizer: convex_adam
+    initialization: none
+    cls:
+      n_matches: 10
+    convex:
+      grid_sp: 5
+      disp_hw: 6
+      inverse_consistency: true
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+    adam:
+      grid_sp: 2
+      num_iterations: 60
+      learning_rate: 1.0
+      iter_smooth_kernel: 3
+      iter_smooth_rounds: 3
+      post_smooth_rounds: 0
+      post_smooth_kernel: 3
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+      lambda_weight: 0.25

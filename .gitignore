@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# ML / experiment tracking
+wandb/
+mlruns/
+checkpoints/
+*.ckpt
+*.pth
+*.pt
+
+# Data (uncomment if you keep local datasets in-tree)
+# data/
+
+# SLURM logs
+slurm/*.out
+slurm/*.err
+slurm-*.out

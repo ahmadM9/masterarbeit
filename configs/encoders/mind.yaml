@@ -1,0 +1,65 @@
+encoder:
+  name: mind
+  type: handcrafted
+
+  encoding:
+    strategy: single_axis  # Not actually used — MIND processes full 3D volume
+    axes: [z]
+    gap: 1
+    skip_uniform: false
+    extract_cls: false
+
+  input:
+    size: null
+    range: [0, 1]
+    normalization: none
+
+  architecture:
+    backbone: mind_ssc
+    output_dim: 12
+    feature_resolution: [0, 0]  # Full image resolution
+    patch_size: 1
+
+  mind:
+    radius: 2
+    dilation: 2
+
+  stages:
+    convex:
+      upsampling:
+        method: null  # Already at full resolution
+        pipeline_order: null
+      pca:
+        n_components: null  # No PCA for MIND
+    adam:
+      upsampling:
+        method: null
+        pipeline_order: null
+      pca:
+        n_components: null
+
+  # ConvexAdam TMI 2025 Table I — AbdomenMRCT configuration
+  registration:
+    optimizer: convex_adam
+    initialization: none
+    cls:
+      n_matches: 10
+    convex:
+      grid_sp: 5
+      disp_hw: 6
+      inverse_consistency: true
+      metric: ssd
+      ssd_scaling: 12
+      lcc_window: 9
+    adam:
+      grid_sp: 2
+      num_iterations: 60
+      learning_rate: 1.0
+      iter_smooth_kernel: 3
+      iter_smooth_rounds: 3
+      post_smooth_rounds: 0
+      post_smooth_kernel: 3
+      metric: ssd
+      ssd_scaling: 12
+      lcc_window: 9
+      lambda_weight: 1.6

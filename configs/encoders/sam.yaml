@@ -1,0 +1,67 @@
+encoder:
+  name: sam
+  type: neural
+  checkpoint: checkpoints/sam_vit_b_01ec64.pth
+
+  encoding:
+    strategy: single_axis
+    axes: [z]
+    gap: 1
+    skip_uniform: true
+    extract_cls: false
+
+  input:
+    size: [1024, 1024]
+    range: [0, 255]
+    normalization: internal
+
+  architecture:
+    backbone: vit_b
+    output_dim: 256
+    feature_resolution: [64, 64]
+    patch_size: 16
+
+  stages:
+    convex:
+      upsampling:
+        method: bilinear
+        pipeline_order: pca_first
+      pca:
+        n_components: 15
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+    adam:
+      upsampling:
+        method: bilinear
+        pipeline_order: pca_first
+      pca:
+        n_components: 15
+        mask_threshold: 0.9
+        solver: randomized
+        random_state: 42
+
+  registration:
+    optimizer: convex_adam
+    initialization: none
+    cls:
+      n_matches: 10
+    convex:
+      grid_sp: 6
+      disp_hw: 5
+      inverse_consistency: true
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+    adam:
+      grid_sp: 2
+      num_iterations: 120
+      learning_rate: 1.0
+      iter_smooth_kernel: 3
+      iter_smooth_rounds: 3
+      post_smooth_rounds: 0
+      post_smooth_kernel: 3
+      metric: ssd
+      ssd_scaling: none
+      lcc_window: 9
+      lambda_weight: 0.5
